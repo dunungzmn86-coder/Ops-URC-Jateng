@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>URC Central Java — Sistem Laporan Biaya Operasional</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      70% { transform: scale(1.8); opacity: 0; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+    .live-dot::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background-color: #10b981;
+      animation: pulse-ring 1.8s infinite;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes scanline {
+      0% { top: 8%; opacity: 0.3; }
+      50% { top: 88%; opacity: 0.95; }
+      100% { top: 8%; opacity: 0.3; }
+    }
+    .camera-scanline {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #34d399, transparent);
+      box-shadow: 0 0 10px #10b981;
+      animation: scanline 2.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== VIEW 1: LOGIN GATEWAY (SEPARATE TEAM & ADMIN LOGIN) ==================== -->
+  <div id="loginScreen" class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 text-white px-4 py-8">
+    <!-- Top Brand -->
+    <div class="max-w-5xl w-full mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-extrabold text-lg shadow-lg shadow-blue-500/30 border border-white/15">
+          URC
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg tracking-tight leading-tight">URC Central Java</h1>
+          <p class="text-xs text-slate-400">Sistem Pelaporan Biaya Operasional 6 Tim Wilayah</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 bg-white/5 border border-white/10 px-3 py-1.5 rounded-full text-xs text-emerald-300">
+        <span class="relative flex h-2.5 w-2.5">
+          <span class="live-dot relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+        </span>
+        <span class="font-semibold">Portal Autentikasi Terpisah Aktif</span>
+      </div>
+    </div>
+
+    <!-- Center Login Card -->
+    <div class="max-w-md w-full mx-auto my-8">
+      <div class="bg-white text-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden fade-in">
+        <!-- Role Selector Tabs (Separate Login Portals) -->
+        <div class="grid grid-cols-2 bg-slate-100 p-1.5 border-b border-slate-200">
+          <button type="button" id="tabLoginTim" onclick="switchLoginRole('tim')"
+            class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold transition bg-white text-blue-700 shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            Login Tim Lapangan
+          </button>
+          <button type="button" id="tabLoginAdmin" onclick="switchLoginRole('admin')"
+            class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+            </svg>
+            Login Admin Pusat
+          </button>
+        </div>
+
+        <!-- Portal Header Banner -->
+        <div id="loginBannerTim" class="bg-gradient-to-r from-blue-600 to-indigo-700 px-6 py-5 text-white">
+          <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-white/15 px-2.5 py-0.5 rounded-full mb-1.5">Akses Unit Reaksi Cepat (6 Wilayah)</span>
+          <h2 class="text-lg font-extrabold">Portal Input Operasional Tim</h2>
+          <p class="text-xs text-blue-100 mt-0.5">Masuk menggunakan akun wilayah tim Anda untuk menginput biaya & foto struk langsung lewat kamera web.</p>
+        </div>
+
+        <div id="loginBannerAdmin" class="hidden bg-gradient-to-r from-slate-900 to-slate-800 px-6 py-5 text-white">
+          <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30 px-2.5 py-0.5 rounded-full mb-1.5">Otoritas Keuangan & Monitoring</span>
+          <h2 class="text-lg font-extrabold">Portal Admin Keuangan Pusat</h2>
+          <p class="text-xs text-slate-300 mt-0.5">Pantau laporan masuk 6 tim secara realtime, verifikasi bukti pembayaran, dan kelola PIN akses tim.</p>
+        </div>
+
+        <!-- Alert Error Box -->
+        <div id="loginErrorBox" class="hidden mx-6 mt-5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-center gap-2">
+          <svg class="w-4 h-4 shrink-0 text-rose-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span id="loginErrorText">PIN atau kredensial tidak valid.</span>
+        </div>
+
+        <!-- FORM LOGIN TIM LAPANGAN -->
+        <form id="formLoginTim" class="p-6 space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Tim Wilayah Anda</label>
+            <select id="loginTimSelect" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="URC Semarang">URC Semarang (Wilayah Semarang & Sekitarnya)</option>
+              <option value="URC Yogyakarta">URC Yogyakarta (Wilayah DIY & Sekitarnya)</option>
+              <option value="URC Pati">URC Pati (Wilayah Pati & Pantura Timur)</option>
+              <option value="URC Tegal">URC Tegal (Wilayah Tegal & Pantura Barat)</option>
+              <option value="URC Purwokerto">URC Purwokerto (Wilayah Banyumas & Selatan)</option>
+              <option value="URC Solo">URC Solo (Wilayah Surakarta & Solo Raya)</option>
+            </select>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-bold text-slate-700">Kode PIN Tim</label>
+              <button type="button" onclick="fillDemoTim()" class="text-[11px] font-semibold text-blue-600 hover:underline">
+                Isi Otomatis PIN Demo
+              </button>
+            </div>
+            <div class="relative">
+              <input type="password" id="loginTimPin" required maxlength="10" placeholder="Masukkan PIN tim (contoh: 1111)"
+                class="w-full px-3.5 py-2.5 pr-11 rounded-xl border border-slate-300 text-sm font-semibold tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <button type="button" onclick="togglePasswordVisibility('loginTimPin')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-semibold">
+                Lihat
+              </button>
+            </div>
+          </div>
+
+          <button type="submit"
+            class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2">
+            <span>Masuk ke Ruang Input Tim</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+            </svg>
+          </button>
+
+          <!-- Quick Info Kredensial Demo Tim -->
+          <div class="pt-3 border-t border-slate-100">
+            <p class="text-[11px] font-bold text-slate-500 mb-2">Akses Cepat Demo (Klik untuk mengisi):</p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px]">
+              <button type="button" onclick="quickPickTim('URC Semarang')" class="text-left px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-200 transition">
+                <span class="font-bold text-slate-700 block truncate">URC Semarang</span>
+                <span class="text-slate-400">PIN: <b class="text-blue-600" id="hint-URC Semarang">1111</b></span>
+              </button>
+              <button type="button" onclick="quickPickTim('URC Yogyakarta')" class="text-left px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-200 transition">
+                <span class="font-bold text-slate-700 block truncate">URC Yogyakarta</span>
+                <span class="text-slate-400">PIN: <b class="text-blue-600" id="hint-URC Yogyakarta">2222</b></span>
+              </button>
+              <button type="button" onclick="quickPickTim('URC Pati')" class="text-left px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-200 transition">
+                <span class="font-bold text-slate-700 block truncate">URC Pati</span>
+                <span class="text-slate-400">PIN: <b class="text-blue-600" id="hint-URC Pati">3333</b></span>
+              </button>
+              <button type="button" onclick="quickPickTim('URC Tegal')" class="text-left px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-200 transition">
+                <span class="font-bold text-slate-700 block truncate">URC Tegal</span>
+                <span class="text-slate-400">PIN: <b class="text-blue-600" id="hint-URC Tegal">4444</b></span>
+              </button>
+              <button type="button" onclick="quickPickTim('URC Purwokerto')" class="text-left px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-200 transition">
+                <span class="font-bold text-slate-700 block truncate">URC Purwokerto</span>
+                <span class="text-slate-400">PIN: <b class="text-blue-600" id="hint-URC Purwokerto">5555</b></span>
+              </button>
+              <button type="button" onclick="quickPickTim('URC Solo')" class="text-left px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-200 transition">
+                <span class="font-bold text-slate-700 block truncate">URC Solo</span>
+                <span class="text-slate-400">PIN: <b class="text-blue-600" id="hint-URC Solo">6666</b></span>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- FORM LOGIN ADMIN PUSAT -->
+        <form id="formLoginAdmin" class="hidden p-6 space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Username Admin</label>
+            <input type="text" id="loginAdminUser" required placeholder="Masukkan username admin"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-800" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-bold text-slate-700">Kata Sandi Admin</label>
+              <button type="button" onclick="fillDemoAdmin()" class="text-[11px] font-semibold text-blue-600 hover:underline">
+                Isi Otomatis Akun Demo
+              </button>
+            </div>
+            <div class="relative">
+              <input type="password" id="loginAdminPass" required placeholder="Masukkan kata sandi admin"
+                class="w-full px-3.5 py-2.5 pr-11 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-800" />
+              <button type="button" onclick="togglePasswordVisibility('loginAdminPass')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-semibold">
+                Lihat
+              </button>
+            </div>
+          </div>
+
+          <button type="submit"
+            class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-slate-900/20 transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+            <span>Masuk ke Dashboard Admin</span>
+          </button>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 flex items-center justify-between">
+            <span>Kredensial Demo Admin:</span>
+            <span class="font-mono font-bold text-slate-800">admin / urcadmin2026</span>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Footer Login -->
+    <div class="max-w-5xl w-full mx-auto text-center text-xs text-slate-400">
+      Tip: Buka aplikasi ini di <strong>2 tab browser</strong> (Tab 1 login sebagai Tim Wilayah, Tab 2 login sebagai Admin Pusat) untuk menguji sinkronisasi laporan masuk secara realtime.
+    </div>
+  </div>
+
+
+  <!-- ==================== VIEW 2: AUTHENTICATED APPLICATION ==================== -->
+  <div id="appShell" class="hidden min-h-screen flex-col">
+    <!-- Top Navigation Bar -->
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-lg border-b border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+        <!-- Brand & Active Role Identity -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-extrabold text-lg shadow-inner">
+            URC
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="font-bold text-base sm:text-lg tracking-tight">URC Central Java</h1>
+              <span id="headerRoleBadge" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30">
+                Tim Lapangan
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                <span class="relative flex h-2 w-2">
+                  <span class="live-dot relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+                </span>
+                Live Sync
+              </span>
+            </div>
+            <p id="headerSubtitle" class="text-xs text-slate-400">Sistem Laporan Biaya Operasional & Bukti Pembayaran</p>
+          </div>
+        </div>
+
+        <!-- Session Controls -->
+        <div class="flex items-center gap-2.5">
+          <button id="btnManagePins" onclick="openPinModal()" class="hidden text-xs font-semibold px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+            </svg>
+            Kelola PIN Tim
+          </button>
+
+          <button onclick="logoutUser()" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-white transition flex items-center gap-1.5 shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+            </svg>
+            Keluar / Ganti Akun
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toast Notification Banner -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+      <!-- ==================== WORKSPACE A: TIM LAPANGAN VIEW ==================== -->
+      <div id="teamWorkspace" class="hidden space-y-6 fade-in">
+        <!-- Team Banner & Personal Summary -->
+        <div class="bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 rounded-2xl p-5 sm:p-6 text-white shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider bg-white/15 px-2.5 py-1 rounded-full mb-2">
+              Sesi Aktif Tim Wilayah
+            </span>
+            <h2 id="teamWorkspaceTitle" class="text-xl sm:text-2xl font-extrabold">URC Semarang</h2>
+            <p class="text-xs sm:text-sm text-blue-100 mt-1">Setiap laporan biaya & foto kamera web langsung terkirim ke Dashboard Admin Pusat.</p>
+          </div>
+          <div class="grid grid-cols-3 gap-3 sm:gap-4 bg-slate-950/25 p-3.5 rounded-2xl border border-white/15">
+            <div>
+              <p class="text-[11px] text-blue-200">Total Klaim Tim</p>
+              <p id="teamStatTotal" class="text-sm sm:text-lg font-extrabold mt-0.5">Rp 0</p>
+            </div>
+            <div class="border-l border-white/15 pl-3">
+              <p class="text-[11px] text-amber-200">Menunggu Verifikasi</p>
+              <p id="teamStatPending" class="text-sm sm:text-lg font-extrabold text-amber-300 mt-0.5">0</p>
+            </div>
+            <div class="border-l border-white/15 pl-3">
+              <p class="text-[11px] text-emerald-200">Disetujui Admin</p>
+              <p id="teamStatApproved" class="text-sm sm:text-lg font-extrabold text-emerald-300 mt-0.5">0</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Form Input Tim (Locked to logged-in team + Web Camera Only) -->
+          <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="bg-slate-900 px-5 py-4 text-white flex items-center justify-between">
+              <div>
+                <h3 class="font-bold text-base">Input Biaya Operasional</h3>
+                <p class="text-xs text-slate-300 mt-0.5">Foto struk wajib diambil langsung via kamera web</p>
+              </div>
+              <span class="text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-1 rounded-lg">Live Cam</span>
+            </div>
+
+            <form id="expenseForm" class="p-5 space-y-4">
+              <!-- Locked Team Field -->
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Tim Pelapor (Terkunci Sesuai Login)</label>
+                <div class="w-full px-3.5 py-2.5 rounded-xl border border-blue-200 bg-blue-50/70 text-sm font-bold text-blue-900 flex items-center justify-between">
+                  <span id="lockedTeamDisplay">URC Semarang</span>
+                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-blue-600 text-white">Terverifikasi</span>
+                </div>
+                <input type="hidden" id="teamSelect" value="URC Semarang" />
+              </div>
+
+              <!-- Petugas & Kategori -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nama Petugas</label>
+                  <input type="text" id="picInput" required placeholder="Contoh: Budi Santoso"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Kategori Biaya</label>
+                  <select id="categorySelect" required
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="BBM & Kendaraan">BBM & Kendaraan</option>
+                    <option value="Konsumsi Lapangan">Konsumsi Lapangan</option>
+                    <option value="Logistik & Perlengkapan">Logistik & Perlengkapan</option>
+                    <option value="Akomodasi & Tol">Akomodasi & Tol</option>
+                    <option value="Komunikasi & Darurat">Komunikasi & Darurat</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Nominal Rupiah -->
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nominal Pembayaran (Rp)</label>
+                <div class="relative">
+                  <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">Rp</span>
+                  <input type="text" id="amountInput" inputmode="numeric" required placeholder="0"
+                    class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+              </div>
+
+              <!-- Keterangan -->
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Keterangan Kegiatan / Lokasi</label>
+                <textarea id="descInput" rows="2" required placeholder="Contoh: Isi Pertamax armada patroli & konsumsi posko..."
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+              </div>
+
+              <!-- WEB CAMERA CAPTURE ONLY (NO FILE UPLOAD) -->
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                    Foto Bukti Pembayaran (Kamera Web)
+                  </label>
+                  <span class="text-[10px] font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full">
+                    Tanpa Upload File
+                  </span>
+                </div>
+
+                <!-- Camera Frame Box -->
+                <div class="rounded-2xl border-2 border-slate-300 bg-slate-950 overflow-hidden shadow-inner">
+                  <!-- State 1: Camera Idle / Ready to Start -->
+                  <div id="camIdleState" class="p-5 text-center text-white space-y-3">
+                    <div class="w-12 h-12 rounded-2xl bg-blue-500/20 border border-blue-400/30 text-blue-300 flex items-center justify-center mx-auto">
+                      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                      </svg>
+                    </div>
+                    <div>
+                      <p class="text-sm font-bold">Kamera Struk Belum Aktif</p>
+                      <p class="text-[11px] text-slate-400 mt-0.5">Arahkan kamera ke struk/nota fisik lalu jepret langsung dari web ini.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                      <button type="button" onclick="startWebCamera()"
+                        class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-600/30 transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                        Buka Kamera Web
+                      </button>
+                      <button type="button" onclick="captureSimulatedCamera()"
+                        class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-semibold transition">
+                        Mode Simulasi Kamera
+                      </button>
+                    </div>
+                    <p id="cameraErrorMsg" class="hidden text-[11px] text-amber-300 bg-amber-500/15 border border-amber-400/30 rounded-lg px-3 py-2 text-left"></p>
+                  </div>
+
+                  <!-- State 2: Live Video Stream -->
+                  <div id="camLiveState" class="hidden relative bg-black">
+                    <video id="cameraVideo" autoplay playsinline muted class="w-full h-60 object-cover"></video>
+                    <!-- Viewfinder Overlay -->
+                    <div class="absolute inset-0 border-[14px] border-black/35 pointer-events-none">
+                      <div class="w-full h-full border-2 border-dashed border-emerald-400/80 rounded-lg relative">
+                        <div class="camera-scanline"></div>
+                        <span class="absolute top-2 left-2 bg-black/70 text-emerald-300 text-[10px] font-mono px-2 py-0.5 rounded">
+                          REC • LIVE CAMERA
+                        </span>
+                      </div>
+                    </div>
+                    <!-- Live Camera Controls -->
+                    <div class="p-3 bg-slate-900 flex items-center justify-between gap-2">
+                      <button type="button" onclick="switchCameraFacing()"
+                        class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        Ganti Kamera
+                      </button>
+                      <button type="button" onclick="snapReceiptPhoto()"
+                        class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-lg shadow-emerald-600/30 transition flex items-center justify-center gap-1.5">
+                        <span class="w-3 h-3 rounded-full bg-white inline-block"></span>
+                        Ambil Foto Struk
+                      </button>
+                      <button type="button" onclick="stopWebCamera()"
+                        class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-900/60 text-slate-300 hover:text-rose-200 text-xs font-semibold transition">
+                        Tutup
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- State 3: Captured Photo Preview -->
+                  <div id="camCapturedState" class="hidden relative bg-slate-900">
+                    <img id="previewImage" src="" alt="Hasil Jepretan Kamera" class="w-full h-60 object-contain bg-slate-950" />
+                    <div class="p-3 bg-slate-900 border-t border-slate-800 flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-1.5 text-emerald-400 text-xs font-bold">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        <span>Tervalidasi Kamera Web</span>
+                      </div>
+                      <button type="button" onclick="retakePhoto()"
+                        class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">
+                        Foto Ulang
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <canvas id="cameraCanvas" class="hidden"></canvas>
+              </div>
+
+              <!-- Submit Button -->
+              <button type="submit"
+                class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+                Kirim Laporan ke Admin Pusat
+              </button>
+            </form>
+          </section>
+
+          <!-- Team's Own Submission History -->
+          <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+              <div>
+                <h3 class="font-bold text-base text-slate-900">Riwayat Laporan Tim Anda</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Status verifikasi diperbarui otomatis saat Admin menyetujui/menolak</p>
+              </div>
+              <span id="teamHistoryCount" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">0 Laporan</span>
+            </div>
+            <div id="teamHistoryList" class="divide-y divide-slate-100 max-h-[660px] overflow-y-auto custom-scroll"></div>
+          </section>
+        </div>
+      </div>
+
+
+      <!-- ==================== WORKSPACE B: ADMIN MONITORING VIEW ==================== -->
+      <div id="adminWorkspace" class="hidden space-y-6 fade-in">
+        <!-- Admin KPI Summary Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Biaya Operasional</span>
+              <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">Rp</span>
+            </div>
+            <p id="statTotalAmount" class="text-2xl font-extrabold text-slate-900 mt-2">Rp 0</p>
+            <p class="text-xs text-slate-500 mt-1">Akumulasi seluruh 6 tim wilayah</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Menunggu Verifikasi</span>
+              <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </span>
+            </div>
+            <p id="statPendingCount" class="text-2xl font-extrabold text-amber-600 mt-2">0 Laporan</p>
+            <p id="statPendingAmount" class="text-xs text-slate-500 mt-1">Senilai Rp 0</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Telah Disetujui</span>
+              <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </span>
+            </div>
+            <p id="statApprovedAmount" class="text-2xl font-extrabold text-emerald-600 mt-2">Rp 0</p>
+            <p id="statApprovedCount" class="text-xs text-slate-500 mt-1">0 transaksi terverifikasi</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Tim Pengeluaran Tertinggi</span>
+              <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                </svg>
+              </span>
+            </div>
+            <p id="statTopTeam" class="text-lg font-extrabold text-slate-900 mt-2 truncate">-</p>
+            <p id="statTopTeamAmount" class="text-xs text-slate-500 mt-1">Rp 0</p>
+          </div>
+        </section>
+
+        <!-- Admin Monitoring Board -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <!-- Header & Action Tools -->
+          <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="font-bold text-base sm:text-lg text-slate-900">Dashboard Pantau Realtime (6 Tim)</h2>
+                <span id="totalBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">0 Data</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Verifikasi bukti kamera web & serapan anggaran operasional per wilayah</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="simulateIncomingReport()"
+                class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+                Simulasi Laporan Masuk
+              </button>
+              <button type="button" onclick="exportToCSV()"
+                class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                Export CSV
+              </button>
+            </div>
+          </div>
+
+          <!-- Team Breakdown Visual Bars -->
+          <div class="px-5 py-4 bg-slate-50/70 border-b border-slate-200">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Proporsi Anggaran per Tim (6 Wilayah)</span>
+              <span class="text-[11px] text-slate-400">Klik nama tim untuk memfilter</span>
+            </div>
+            <div id="teamBreakdownGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="px-5 py-3.5 border-b border-slate-200 bg-white flex flex-wrap items-center gap-3">
+            <div class="relative flex-1 min-w-[180px]">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+              <input type="text" id="searchInput" placeholder="Cari petugas atau keterangan..."
+                class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+
+            <select id="filterTeam" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="ALL">Semua Tim (6)</option>
+              <option value="URC Semarang">URC Semarang</option>
+              <option value="URC Yogyakarta">URC Yogyakarta</option>
+              <option value="URC Pati">URC Pati</option>
+              <option value="URC Tegal">URC Tegal</option>
+              <option value="URC Purwokerto">URC Purwokerto</option>
+              <option value="URC Solo">URC Solo</option>
+            </select>
+
+            <select id="filterStatus" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="ALL">Semua Status</option>
+              <option value="pending">Menunggu Verifikasi</option>
+              <option value="approved">Disetujui</option>
+              <option value="rejected">Ditolak</option>
+            </select>
+          </div>
+
+          <!-- Report Feed Table / List -->
+          <div id="reportListContainer" class="divide-y divide-slate-100 max-h-[640px] overflow-y-auto custom-scroll"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+
+  <!-- ==================== MODAL 1: KELOLA PIN TIM (ADMIN ONLY) ==================== -->
+  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200 fade-in">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-sm">Pengaturan PIN Akses 6 Tim Wilayah</h3>
+          <p class="text-[11px] text-slate-400">Ubah kode PIN login masing-masing tim lapangan</p>
+        </div>
+        <button type="button" onclick="closePinModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <form id="pinSettingsForm" class="p-5 space-y-3">
+        <div id="pinInputsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="closePinModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+            Batal
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">
+            Simpan Perubahan PIN
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ==================== MODAL 2: LIGHTBOX BUKTI PEMBAYARAN ==================== -->
+  <div id="receiptModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200 fade-in">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 id="modalTitle" class="font-bold text-sm">Detail Bukti Pembayaran</h3>
+          <p id="modalSubtitle" class="text-xs text-slate-400"></p>
+        </div>
+        <button type="button" onclick="closeReceiptModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 bg-slate-100 flex items-center justify-center max-h-[60vh] overflow-auto">
+        <img id="modalImage" src="" alt="Bukti Pembayaran" class="max-h-[52vh] rounded-xl shadow-md object-contain bg-white" />
+      </div>
+      <div class="px-5 py-4 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p id="modalAmount" class="text-lg font-extrabold text-slate-900">Rp 0</p>
+          <p id="modalDesc" class="text-xs text-slate-500 max-w-xs"></p>
+        </div>
+        <div id="modalActions" class="flex items-center gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== KONFIGURASI 6 TIM WILAYAH & AUTENTIKASI ====================
+    const TEAMS = [
+      { name: 'URC Semarang', color: '#2563eb', badge: 'bg-blue-50 text-blue-700 border-blue-200' },
+      { name: 'URC Yogyakarta', color: '#059669', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+      { name: 'URC Pati', color: '#d97706', badge: 'bg-amber-50 text-amber-700 border-amber-200' },
+      { name: 'URC Tegal', color: '#7c3aed', badge: 'bg-violet-50 text-violet-700 border-violet-200' },
+      { name: 'URC Purwokerto', color: '#e11d48', badge: 'bg-rose-50 text-rose-700 border-rose-200' },
+      { name: 'URC Solo', color: '#0891b2', badge: 'bg-cyan-50 text-cyan-700 border-cyan-200' }
+    ];
+
+    const DEFAULT_TEAM_PINS = {
+      'URC Semarang': '1111',
+      'URC Yogyakarta': '2222',
+      'URC Pati': '3333',
+      'URC Tegal': '4444',
+      'URC Purwokerto': '5555',
+      'URC Solo': '6666'
+    };
+
+    const ADMIN_CREDENTIALS = {
+      username: 'admin',
+      password: 'urcadmin2026'
+    };
+
+    const STORAGE_KEY_REPORTS = 'urc_central_java_ops_reports_v3';
+    const STORAGE_KEY_PINS = 'urc_central_java_team_pins_v3';
+    const SESSION_KEY_AUTH = 'urc_central_java_session_v3';
+
+    let currentSession = null; // { role: 'tim' | 'admin', teamName?: string }
+    let activeCameraStream = null;
+    let currentFacingMode = 'environment'; // Prioritaskan kamera belakang untuk foto struk
+    let currentReceiptDataUrl = '';
+
+    // ==================== HELPER FORMAT & WATERMARK ====================
+    function formatRupiah(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function formatTime(isoString) {
+      const d = new Date(isoString);
+      return d.toLocaleString('id-ID', {
+        day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      }) + ' WIB';
+    }
+
+    function createReceiptSample(title, merchant, amount, dateStr, teamLabel = 'URC CENTRAL JAVA') {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="420" height="540" viewBox="0 0 420 540">
+          <rect width="420" height="540" fill="#f8fafc"/>
+          <rect x="28" y="24" width="364" height="492" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+          <rect x="28" y="24" width="364" height="32" rx="12" fill="#0f172a"/>
+          <text x="210" y="44" font-family="monospace" font-size="11" font-weight="bold" fill="#34d399" text-anchor="middle">LIVE WEB CAPTURE • ${teamLabel}</text>
+          <text x="210" y="88" font-family="monospace" font-size="19" font-weight="bold" fill="#0f172a" text-anchor="middle">${merchant}</text>
+          <text x="210" y="110" font-family="monospace" font-size="12" fill="#64748b" text-anchor="middle">BUKTI TRANSAKSI OPERASIONAL</text>
+          <line x1="50" y1="128" x2="370" y2="128" stroke="#94a3b8" stroke-dasharray="6,6"/>
+          <text x="54" y="162" font-family="monospace" font-size="13" fill="#334155">Waktu   : ${dateStr}</text>
+          <text x="54" y="188" font-family="monospace" font-size="13" fill="#334155">Item    : ${title}</text>
+          <text x="54" y="214" font-family="monospace" font-size="13" fill="#334155">Metode  : Tunai / QRIS</text>
+          <line x1="50" y1="242" x2="370" y2="242" stroke="#94a3b8" stroke-dasharray="6,6"/>
+          <text x="54" y="284" font-family="monospace" font-size="16" font-weight="bold" fill="#0f172a">TOTAL BAYAR</text>
+          <text x="366" y="284" font-family="monospace" font-size="18" font-weight="bold" fill="#2563eb" text-anchor="end">${formatRupiah(amount)}</text>
+          <line x1="50" y1="312" x2="370" y2="312" stroke="#94a3b8" stroke-dasharray="6,6"/>
+          <rect x="115" y="348" width="190" height="44" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+          <text x="210" y="375" font-family="monospace" font-size="15" font-weight="bold" fill="#059669" text-anchor="middle">TERVERIFIKASI CAM</text>
+          <text x="210" y="455" font-family="monospace" font-size="11" fill="#94a3b8" text-anchor="middle">Dokumen Sah Operasional URC Central Java</text>
+        </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    // ==================== STATE DATA & PIN MANAGEMENT ====================
+    function getTeamPins() {
+      const saved = localStorage.getItem(STORAGE_KEY_PINS);
+      if (saved) {
+        try {
+          return { ...DEFAULT_TEAM_PINS, ...JSON.parse(saved) };
+        } catch (e) {}
+      }
+      localStorage.setItem(STORAGE_KEY_PINS, JSON.stringify(DEFAULT_TEAM_PINS));
+      return { ...DEFAULT_TEAM_PINS };
+    }
+
+    function saveTeamPins(pinsObj) {
+      localStorage.setItem(STORAGE_KEY_PINS, JSON.stringify(pinsObj));
+      updatePinHintsOnLogin();
+    }
+
+    function updatePinHintsOnLogin() {
+      const pins = getTeamPins();
+      TEAMS.forEach(t => {
+        const el = document.getElementById('hint-' + t.name);
+        if (el) el.textContent = pins[t.name] || '1111';
+      });
+    }
+
+    function loadInitialReports() {
+      const saved = localStorage.getItem(STORAGE_KEY_REPORTS);
+      if (saved) {
+        try { return JSON.parse(saved); } catch (e) {}
+      }
+      const now = Date.now();
+      const seed = [
+        {
+          id: 'TRX-1006',
+          team: 'URC Semarang',
+          pic: 'Rizky Pratama',
+          category: 'BBM & Kendaraan',
+          amount: 350000,
+          desc: 'Pengisian BBM Pertamax 2 unit armada operasional patroli Semarang',
+          receipt: createReceiptSample('Pertamax 25L', 'SPBU PERTAMINA 44.501', 350000, 'Hari ini, 08:15 WIB', 'URC SEMARANG'),
+          status: 'pending',
+          createdAt: new Date(now - 1000 * 60 * 14).toISOString()
+        },
+        {
+          id: 'TRX-1005',
+          team: 'URC Yogyakarta',
+          pic: 'Dian Kusuma',
+          category: 'Konsumsi Lapangan',
+          amount: 240000,
+          desc: 'Paket nasi kotak & air mineral 12 personel siaga posko Sleman',
+          receipt: createReceiptSample('12 Paket Konsumsi', 'WARUNG BU SRI YOGYA', 240000, 'Hari ini, 07:40 WIB', 'URC YOGYAKARTA'),
+          status: 'approved',
+          createdAt: new Date(now - 1000 * 60 * 48).toISOString()
+        },
+        {
+          id: 'TRX-1004',
+          team: 'URC Pati',
+          pic: 'Hendra Wijaya',
+          category: 'Logistik & Perlengkapan',
+          amount: 485000,
+          desc: 'Pembelian senter sorot LED, jas hujan lapangan & baterai cadangan',
+          receipt: createReceiptSample('Perlengkapan Lapangan', 'TOKO TEKNIK PATI JAYA', 485000, 'Hari ini, 06:55 WIB', 'URC PATI'),
+          status: 'approved',
+          createdAt: new Date(now - 1000 * 60 * 110).toISOString()
+        },
+        {
+          id: 'TRX-1003',
+          team: 'URC Tegal',
+          pic: 'Arif Rahman',
+          category: 'Akomodasi & Tol',
+          amount: 195000,
+          desc: 'Top up e-Toll jalur Pantura Barat & parkir posko koordinasi',
+          receipt: createReceiptSample('Saldo e-Toll & Parkir', 'GERBANG TOL PEJAGAN', 195000, 'Kemarin, 19:20 WIB', 'URC TEGAL'),
+          status: 'pending',
+          createdAt: new Date(now - 1000 * 60 * 240).toISOString()
+        },
+        {
+          id: 'TRX-1002',
+          team: 'URC Purwokerto',
+          pic: 'Siti Nurhaliza',
+          category: 'BBM & Kendaraan',
+          amount: 310000,
+          desc: 'BBM kendaraan taktis rute Banyumas - Ajibarang',
+          receipt: createReceiptSample('BBM Operasional', 'SPBU 44.531 PURWOKERTO', 310000, 'Kemarin, 16:10 WIB', 'URC PURWOKERTO'),
+          status: 'approved',
+          createdAt: new Date(now - 1000 * 60 * 390).toISOString()
+        },
+        {
+          id: 'TRX-1001',
+          team: 'URC Solo',
+          pic: 'Bagus Saputra',
+          category: 'Komunikasi & Darurat',
+          amount: 150000,
+          desc: 'Paket data modem posko & pulsa koordinasi lapangan Solo Raya',
+          receipt: createReceiptSample('Kuota & Pulsa Posko', 'GERAI SELULER SOLO', 150000, 'Kemarin, 14:05 WIB', 'URC SOLO'),
+          status: 'approved',
+          createdAt: new Date(now - 1000 * 60 * 520).toISOString()
+        }
+      ];
+      localStorage.setItem(STORAGE_KEY_REPORTS, JSON.stringify(seed));
+      return seed;
+    }
+
+    let reports = loadInitialReports();
+
+    function saveReports() {
+      localStorage.setItem(STORAGE_KEY_REPORTS, JSON.stringify(reports));
+    }
+
+    // ==================== LOGIN & SESSION CONTROLLER ====================
+    function switchLoginRole(role) {
+      const tabTim = document.getElementById('tabLoginTim');
+      const tabAdmin = document.getElementById('tabLoginAdmin');
+      const bannerTim = document.getElementById('loginBannerTim');
+      const bannerAdmin = document.getElementById('loginBannerAdmin');
+      const formTim = document.getElementById('formLoginTim');
+      const formAdmin = document.getElementById('formLoginAdmin');
+      hideLoginError();
+
+      if (role === 'tim') {
+        tabTim.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold transition bg-white text-blue-700 shadow-sm';
+        tabAdmin.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900';
+        bannerTim.classList.remove('hidden');
+        bannerAdmin.classList.add('hidden');
+        formTim.classList.remove('hidden');
+        formAdmin.classList.add('hidden');
+      } else {
+        tabAdmin.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold transition bg-slate-900 text-white shadow-sm';
+        tabTim.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900';
+        bannerAdmin.classList.remove('hidden');
+        bannerTim.classList.add('hidden');
+        formAdmin.classList.remove('hidden');
+        formTim.classList.add('hidden');
+      }
+    }
+
+    function showLoginError(msg) {
+      const box = document.getElementById('loginErrorBox');
+      document.getElementById('loginErrorText').textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function hideLoginError() {
+      document.getElementById('loginErrorBox').classList.add('hidden');
+    }
+
+    function togglePasswordVisibility(inputId) {
+      const input = document.getElementById(inputId);
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function fillDemoTim() {
+      const selectedTeam = document.getElementById('loginTimSelect').value;
+      const pins = getTeamPins();
+      document.getElementById('loginTimPin').value = pins[selectedTeam] || '1111';
+      hideLoginError();
+    }
+
+    function quickPickTim(teamName) {
+      document.getElementById('loginTimSelect').value = teamName;
+      fillDemoTim();
+    }
+
+    function fillDemoAdmin() {
+      document.getElementById('loginAdminUser').value = ADMIN_CREDENTIALS.username;
+      document.getElementById('loginAdminPass').value = ADMIN_CREDENTIALS.password;
+      hideLoginError();
+    }
+
+    document.getElementById('formLoginTim').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const teamName = document.getElementById('loginTimSelect').value;
+      const pinInput = document.getElementById('loginTimPin').value.trim();
+      const pins = getTeamPins();
+
+      if (pins[teamName] && pins[teamName] === pinInput) {
+        currentSession = { role: 'tim', teamName };
+        sessionStorage.setItem(SESSION_KEY_AUTH, JSON.stringify(currentSession));
+        document.getElementById('loginTimPin').value = '';
+        enterWorkspace();
+        showToast(`Berhasil masuk sebagai ${teamName}`, 'success');
+      } else {
+        showLoginError(`PIN untuk ${teamName} salah. Silakan periksa kembali kode PIN tim Anda.`);
+      }
+    });
+
+    document.getElementById('formLoginAdmin').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const user = document.getElementById('loginAdminUser').value.trim();
+      const pass = document.getElementById('loginAdminPass').value.trim();
+
+      if (user === ADMIN_CREDENTIALS.username && pass === ADMIN_CREDENTIALS.password) {
+        currentSession = { role: 'admin' };
+        sessionStorage.setItem(SESSION_KEY_AUTH, JSON.stringify(currentSession));
+        document.getElementById('loginAdminPass').value = '';
+        enterWorkspace();
+        showToast('Selamat datang di Dashboard Admin Keuangan Pusat', 'info');
+      } else {
+        showLoginError('Username atau kata sandi Admin Pusat tidak sesuai.');
+      }
+    });
+
+    function enterWorkspace() {
+      hideLoginError();
+      document.getElementById('loginScreen').classList.add('hidden');
+      const appShell = document.getElementById('appShell');
+      appShell.classList.remove('hidden');
+      appShell.classList.add('flex');
+
+      const roleBadge = document.getElementById('headerRoleBadge');
+      const subtitle = document.getElementById('headerSubtitle');
+      const btnManagePins = document.getElementById('btnManagePins');
+      const teamWorkspace = document.getElementById('teamWorkspace');
+      const adminWorkspace = document.getElementById('adminWorkspace');
+
+      if (currentSession.role === 'tim') {
+        roleBadge.textContent = currentSession.teamName;
+        roleBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30';
+        subtitle.textContent = 'Portal Input Biaya Operasional & Kamera Struk Lapangan';
+        btnManagePins.classList.add('hidden');
+        btnManagePins.classList.remove('inline-flex');
+
+        adminWorkspace.classList.add('hidden');
+        teamWorkspace.classList.remove('hidden');
+
+        // Kunci form ke tim yang login
+        document.getElementById('teamWorkspaceTitle').textContent = currentSession.teamName;
+        document.getElementById('lockedTeamDisplay').textContent = currentSession.teamName;
+        document.getElementById('teamSelect').value = currentSession.teamName;
+        resetCameraStates();
+        renderTeamWorkspace();
+      } else {
+        stopWebCamera();
+        roleBadge.textContent = 'Admin Keuangan Pusat';
+        roleBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30';
+        subtitle.textContent = 'Pemantauan Realtime & Verifikasi Biaya Operasional 6 Tim';
+        btnManagePins.classList.remove('hidden');
+        btnManagePins.classList.add('inline-flex');
+
+        teamWorkspace.classList.add('hidden');
+        adminWorkspace.classList.remove('hidden');
+        renderAdminWorkspace();
+      }
+    }
+
+    function logoutUser() {
+      stopWebCamera();
+      currentSession = null;
+      sessionStorage.removeItem(SESSION_KEY_AUTH);
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('flex');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      showToast('Anda telah keluar dari sesi.', 'info');
+    }
+
+    // ==================== WEB CAMERA CAPTURE ONLY (GETUSERMEDIA) ====================
+    function resetCameraStates() {
+      stopWebCamera();
+      currentReceiptDataUrl = '';
+      document.getElementById('camIdleState').classList.remove('hidden');
+      document.getElementById('camLiveState').classList.add('hidden');
+      document.getElementById('camCapturedState').classList.add('hidden');
+      document.getElementById('cameraErrorMsg').classList.add('hidden');
+    }
+
+    async function startWebCamera() {
+      const errorEl = document.getElementById('cameraErrorMsg');
+      errorEl.classList.add('hidden');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        errorEl.textContent = 'Browser ini tidak mendukung akses kamera web langsung (getUserMedia). Gunakan Chrome/Safari versi terbaru lewat HTTPS/localhost, atau gunakan Mode Simulasi Kamera di atas untuk pengujian.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        stopWebCamera();
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: currentFacingMode },
+            width: { ideal: 1280 },
+            height: { ideal: 960 }
+          },
+          audio: false
+        });
+        activeCameraStream = stream;
+        const video = document.getElementById('cameraVideo');
+        video.srcObject = stream;
+        await video.play();
+
+        document.getElementById('camIdleState').classList.add('hidden');
+        document.getElementById('camCapturedState').classList.add('hidden');
+        document.getElementById('camLiveState').classList.remove('hidden');
+      } catch (err) {
+        errorEl.textContent = 'Akses kamera ditolak atau perangkat kamera tidak terdeteksi (' + err.name + '). Berikan izin kamera pada browser Anda atau klik "Mode Simulasi Kamera" untuk menguji laporan.';
+        errorEl.classList.remove('hidden');
+      }
+    }
+
+    function stopWebCamera() {
+      if (activeCameraStream) {
+        activeCameraStream.getTracks().forEach(track => track.stop());
+        activeCameraStream = null;
+      }
+      const video = document.getElementById('cameraVideo');
+      if (video) video.srcObject = null;
+      document.getElementById('camLiveState').classList.add('hidden');
+      if (!currentReceiptDataUrl) {
+        document.getElementById('camIdleState').classList.remove('hidden');
+      }
+    }
+
+    async function switchCameraFacing() {
+      currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
+      await startWebCamera();
+    }
+
+    function snapReceiptPhoto() {
+      const video = document.getElementById('cameraVideo');
+      const canvas = document.getElementById('cameraCanvas');
+      if (!video || !video.videoWidth) return;
+
+      const maxDim = 900;
+      let w = video.videoWidth;
+      let h = video.videoHeight;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+      }
+
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, w, h);
+
+      // Tambahkan Watermark Bukti Kamera Web (Anti-Manipulasi)
+      const teamName = currentSession?.teamName || 'URC Central Java';
+      const stampTime = formatTime(new Date().toISOString());
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      ctx.fillRect(0, h - 46, w, 46);
+      ctx.fillStyle = '#34d399';
+      ctx.font = 'bold 13px monospace';
+      ctx.fillText(`LIVE WEB CAPTURE • ${teamName.toUpperCase()}`, 14, h - 26);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '12px monospace';
+      ctx.fillText(`Waktu Jepret: ${stampTime}`, 14, h - 10);
+
+      currentReceiptDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      stopWebCamera();
+
+      document.getElementById('previewImage').src = currentReceiptDataUrl;
+      document.getElementById('camIdleState').classList.add('hidden');
+      document.getElementById('camCapturedState').classList.remove('hidden');
+      showToast('Foto struk berhasil dijepret dari kamera web!', 'success');
+    }
+
+    function captureSimulatedCamera() {
+      const teamName = currentSession?.teamName || 'URC Semarang';
+      const rawNominal = document.getElementById('amountInput').value.replace(/\D/g, '') || '175000';
+      const cat = document.getElementById('categorySelect').value;
+      const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+      currentReceiptDataUrl = createReceiptSample(cat, 'NOTA LAPANGAN RESMI', Number(rawNominal), 'Hari ini, ' + nowStr, teamName.toUpperCase());
+
+      document.getElementById('previewImage').src = currentReceiptDataUrl;
+      document.getElementById('camIdleState').classList.add('hidden');
+      document.getElementById('camLiveState').classList.add('hidden');
+      document.getElementById('camCapturedState').classList.remove('hidden');
+      showToast('Simulasi jepretan kamera struk diterapkan.', 'info');
+    }
+
+    function retakePhoto() {
+      currentReceiptDataUrl = '';
+      document.getElementById('camCapturedState').classList.add('hidden');
+      startWebCamera();
+    }
+
+    // ==================== FORMAT RUPIAH & SUBMIT FORM ====================
+    const amountInput = document.getElementById('amountInput');
+    amountInput.addEventListener('input', (e) => {
+      const digits = e.target.value.replace(/\D/g, '');
+      e.target.value = digits ? Number(digits).toLocaleString('id-ID') : '';
+    });
+
+    document.getElementById('expenseForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!currentSession || currentSession.role !== 'tim') return;
+
+      const rawDigits = amountInput.value.replace(/\D/g, '');
+      const amount = Number(rawDigits);
+      if (!amount || amount <= 0) {
+        showToast('Masukkan nominal biaya yang valid!', 'error');
+        return;
+      }
+      if (!currentReceiptDataUrl) {
+        showToast('Wajib mengambil foto bukti pembayaran melalui kamera web terlebih dahulu!', 'error');
+        return;
+      }
+
+      const newReport = {
+        id: 'TRX-' + Math.floor(1000 + Math.random() * 9000),
+        team: currentSession.teamName,
+        pic: document.getElementById('picInput').value.trim(),
+        category: document.getElementById('categorySelect').value,
+        amount: amount,
+        desc: document.getElementById('descInput').value.trim(),
+        receipt: currentReceiptDataUrl,
+        status: 'pending',
+        createdAt: new Date().toISOString()
+      };
+
+      reports.unshift(newReport);
+      saveReports();
+      renderTeamWorkspace();
+
+      // Reset input kecuali nama petugas agar memudahkan input berulang
+      amountInput.value = '';
+      document.getElementById('descInput').value = '';
+      resetCameraStates();
+
+      showToast(`Laporan ${newReport.id} (${formatRupiah(amount)}) terkirim ke Admin Pusat!`, 'success');
+    });
+
+    // ==================== RENDER WORKSPACE A: TIM LAPANGAN ====================
+    function renderTeamWorkspace() {
+      if (!currentSession || currentSession.role !== 'tim') return;
+      const myTeam = currentSession.teamName;
+      const myReports = reports.filter(r => r.team === myTeam);
+
+      const total = myReports.reduce((sum, r) => sum + r.amount, 0);
+      const pending = myReports.filter(r => r.status === 'pending').length;
+      const approved = myReports.filter(r => r.status === 'approved').length;
+
+      document.getElementById('teamStatTotal').textContent = formatRupiah(total);
+      document.getElementById('teamStatPending').textContent = pending + ' Laporan';
+      document.getElementById('teamStatApproved').textContent = approved + ' Laporan';
+      document.getElementById('teamHistoryCount').textContent = myReports.length + ' Laporan';
+
+      const container = document.getElementById('teamHistoryList');
+      if (myReports.length === 0) {
+        container.innerHTML = `<div class="p-10 text-center text-slate-400 text-sm">Belum ada laporan biaya operasional dari ${myTeam}.</div>`;
+        return;
+      }
+
+      container.innerHTML = myReports.map(r => {
+        const statusChip = r.status === 'approved'
+          ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Disetujui Admin</span>'
+          : r.status === 'rejected'
+          ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Ditolak</span>'
+          : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Menunggu Verifikasi</span>';
+
+        return `
+          <div class="p-4 hover:bg-slate-50/80 transition flex items-start justify-between gap-4">
+            <div class="flex items-start gap-3.5 min-w-0">
+              <button type="button" onclick="openReceiptModal('${r.id}')"
+                class="w-16 h-16 rounded-xl border border-slate-200 overflow-hidden shrink-0 bg-slate-100 hover:ring-2 hover:ring-blue-500 transition">
+                <img src="${r.receipt}" alt="Bukti" class="w-full h-full object-cover" />
+              </button>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-mono font-bold text-slate-400">${r.id}</span>
+                  ${statusChip}
+                </div>
+                <p class="text-sm font-bold text-slate-900 mt-1">${r.category} • <span class="font-medium text-slate-600">${r.pic}</span></p>
+                <p class="text-xs text-slate-500 mt-0.5 line-clamp-2">${r.desc}</p>
+                <p class="text-[11px] text-slate-400 mt-1">${formatTime(r.createdAt)}</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-sm sm:text-base font-extrabold text-slate-900">${formatRupiah(r.amount)}</p>
+              <button type="button" onclick="openReceiptModal('${r.id}')" class="text-[11px] font-semibold text-blue-600 hover:underline mt-1">
+                Lihat Bukti
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== RENDER WORKSPACE B: ADMIN MONITORING ====================
+    function renderAdminWorkspace() {
+      if (!currentSession || currentSession.role !== 'admin') return;
+
+      const totalAmount = reports.reduce((sum, r) => sum + r.amount, 0);
+      const pendingList = reports.filter(r => r.status === 'pending');
+      const approvedList = reports.filter(r => r.status === 'approved');
+
+      document.getElementById('statTotalAmount').textContent = formatRupiah(totalAmount);
+      document.getElementById('statPendingCount').textContent = `${pendingList.length} Laporan`;
+      document.getElementById('statPendingAmount').textContent = `Senilai ${formatRupiah(pendingList.reduce((s, r) => s + r.amount, 0))}`;
+      document.getElementById('statApprovedAmount').textContent = formatRupiah(approvedList.reduce((s, r) => s + r.amount, 0));
+      document.getElementById('statApprovedCount').textContent = `${approvedList.length} transaksi terverifikasi`;
+
+      // Team Breakdown 6 Wilayah
+      const teamTotals = TEAMS.map(t => {
+        const sum = reports.filter(r => r.team === t.name).reduce((acc, r) => acc + r.amount, 0);
+        const count = reports.filter(r => r.team === t.name).length;
+        return { ...t, sum, count };
+      });
+
+      const sortedTeams = [...teamTotals].sort((a, b) => b.sum - a.sum);
+      if (sortedTeams[0] && sortedTeams[0].sum > 0) {
+        document.getElementById('statTopTeam').textContent = sortedTeams[0].name;
+        document.getElementById('statTopTeamAmount').textContent = formatRupiah(sortedTeams[0].sum);
+      } else {
+        document.getElementById('statTopTeam').textContent = '-';
+        document.getElementById('statTopTeamAmount').textContent = 'Rp 0';
+      }
+
+      const maxTeamSum = Math.max(...teamTotals.map(t => t.sum), 1);
+      const activeTeamFilter = document.getElementById('filterTeam').value;
+
+      document.getElementById('teamBreakdownGrid').innerHTML = teamTotals.map(t => {
+        const pct = Math.round((t.sum / maxTeamSum) * 100);
+        const isSelected = activeTeamFilter === t.name;
+        return `
+          <button type="button" onclick="toggleTeamFilter('${t.name}')"
+            class="text-left p-3 rounded-xl border transition ${isSelected ? 'bg-blue-50/80 border-blue-400 ring-1 ring-blue-400' : 'bg-white border-slate-200 hover:border-slate-300'}">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-800">
+              <span class="truncate">${t.name}</span>
+              <span class="text-[11px] font-semibold text-slate-500">${t.count}x</span>
+            </div>
+            <p class="text-sm font-extrabold text-slate-900 mt-1">${formatRupiah(t.sum)}</p>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2">
+              <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background-color: ${t.color}"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // Filter Feed
+      const keyword = document.getElementById('searchInput').value.toLowerCase().trim();
+      const statusFilter = document.getElementById('filterStatus').value;
+
+      const filtered = reports.filter(r => {
+        const matchTeam = activeTeamFilter === 'ALL' || r.team === activeTeamFilter;
+        const matchStatus = statusFilter === 'ALL' || r.status === statusFilter;
+        const matchSearch = !keyword ||
+          r.pic.toLowerCase().includes(keyword) ||
+          r.desc.toLowerCase().includes(keyword) ||
+          r.team.toLowerCase().includes(keyword) ||
+          r.id.toLowerCase().includes(keyword);
+        return matchTeam && matchStatus && matchSearch;
+      });
+
+      document.getElementById('totalBadge').textContent = `${filtered.length} Data`;
+      const container = document.getElementById('reportListContainer');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="p-10 text-center text-slate-400 text-sm">Tidak ada laporan yang cocok dengan filter pencarian.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(r => {
+        const teamMeta = TEAMS.find(t => t.name === r.team) || TEAMS[0];
+        const statusBadge = r.status === 'approved'
+          ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Disetujui</span>'
+          : r.status === 'rejected'
+          ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Ditolak</span>'
+          : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Menunggu Verifikasi</span>';
+
+        return `
+          <div class="p-4 sm:px-5 hover:bg-slate-50/90 transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5 min-w-0">
+              <button type="button" onclick="openReceiptModal('${r.id}')"
+                class="group relative w-16 h-16 rounded-xl border border-slate-200 overflow-hidden shrink-0 bg-slate-100 hover:ring-2 hover:ring-blue-500 transition">
+                <img src="${r.receipt}" alt="Struk" class="w-full h-full object-cover" />
+                <span class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-[10px] font-bold">
+                  Perbesar
+                </span>
+              </button>
+
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-md border ${teamMeta.badge}">${r.team}</span>
+                  <span class="text-xs font-mono text-slate-400">${r.id}</span>
+                  ${statusBadge}
+                </div>
+                <p class="text-sm font-bold text-slate-900 mt-1">${r.category} — <span class="font-semibold text-slate-600">${r.pic}</span></p>
+                <p class="text-xs text-slate-500 mt-0.5 line-clamp-1">${r.desc}</p>
+                <p class="text-[11px] text-slate-400 mt-1">${formatTime(r.createdAt)}</p>
+              </div>
+            </div>
+
+            <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0 border-t sm:border-t-0 pt-2.5 sm:pt-0 border-slate-100">
+              <p class="text-base font-extrabold text-slate-900">${formatRupiah(r.amount)}</p>
+              <div class="flex items-center gap-1.5">
+                ${r.status !== 'approved' ? `
+                  <button type="button" onclick="updateStatus('${r.id}', 'approved')"
+                    class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">
+                    Setujui
+                  </button>` : ''}
+                ${r.status !== 'rejected' ? `
+                  <button type="button" onclick="updateStatus('${r.id}', 'rejected')"
+                    class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition">
+                    Tolak
+                  </button>` : ''}
+                <button type="button" onclick="deleteReport('${r.id}')" title="Hapus"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleTeamFilter(teamName) {
+      const sel = document.getElementById('filterTeam');
+      sel.value = sel.value === teamName ? 'ALL' : teamName;
+      renderAdminWorkspace();
+    }
+
+    function updateStatus(id, newStatus) {
+      const item = reports.find(r => r.id === id);
+      if (!item) return;
+      item.status = newStatus;
+      saveReports();
+      renderAdminWorkspace();
+      closeReceiptModal();
+      showToast(`Laporan ${id} (${item.team}) ditandai ${newStatus === 'approved' ? 'DISETUJUI' : 'DITOLAK'}.`, newStatus === 'approved' ? 'success' : 'error');
+    }
+
+    function deleteReport(id) {
+      reports = reports.filter(r => r.id !== id);
+      saveReports();
+      renderAdminWorkspace();
+      showToast(`Laporan ${id} dihapus.`, 'info');
+    }
+
+    // ==================== ADMIN PIN MANAGEMENT MODAL ====================
+    function openPinModal() {
+      const pins = getTeamPins();
+      const container = document.getElementById('pinInputsContainer');
+      container.innerHTML = TEAMS.map(t => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <label class="block text-xs font-bold text-slate-700 mb-1">${t.name}</label>
+          <input type="text" name="pin-${t.name}" value="${pins[t.name] || ''}" required maxlength="10"
+            class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+      `).join('');
+      document.getElementById('pinModal').classList.remove('hidden');
+    }
+
+    function closePinModal() {
+      document.getElementById('pinModal').classList.add('hidden');
+    }
+
+    document.getElementById('pinSettingsForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const updated = {};
+      TEAMS.forEach(t => {
+        const val = this.querySelector(`[name="pin-${t.name}"]`).value.trim();
+        updated[t.name] = val || DEFAULT_TEAM_PINS[t.name];
+      });
+      saveTeamPins(updated);
+      closePinModal();
+      showToast('PIN akses ke-6 tim berhasil diperbarui!', 'success');
+    });
+
+    // ==================== LIGHTBOX MODAL BUKTI ====================
+    function openReceiptModal(id) {
+      const item = reports.find(r => r.id === id);
+      if (!item) return;
+
+      document.getElementById('modalTitle').textContent = `${item.team} • ${item.id}`;
+      document.getElementById('modalSubtitle').textContent = `Petugas: ${item.pic} | ${formatTime(item.createdAt)}`;
+      document.getElementById('modalImage').src = item.receipt;
+      document.getElementById('modalAmount').textContent = formatRupiah(item.amount);
+      document.getElementById('modalDesc').textContent = `${item.category} — ${item.desc}`;
+
+      const actionsEl = document.getElementById('modalActions');
+      if (currentSession && currentSession.role === 'admin') {
+        actionsEl.innerHTML = `
+          ${item.status !== 'approved' ? `<button type="button" onclick="updateStatus('${item.id}', 'approved')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Setujui</button>` : ''}
+          ${item.status !== 'rejected' ? `<button type="button" onclick="updateStatus('${item.id}', 'rejected')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Tolak</button>` : ''}
+        `;
+      } else {
+        actionsEl.innerHTML = `<span class="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700">Status: ${item.status.toUpperCase()}</span>`;
+      }
+
+      document.getElementById('receiptModal').classList.remove('hidden');
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receiptModal').classList.add('hidden');
+    }
+
+    // ==================== SIMULASI LAPORAN MASUK & EXPORT CSV ====================
+    function simulateIncomingReport() {
+      const randomTeam = TEAMS[Math.floor(Math.random() * TEAMS.length)].name;
+      const samples = [
+        { pic: 'Wahyu Nugroho', cat: 'BBM & Kendaraan', amt: 275000, desc: 'Pengisian BBM armada reaksi cepat jalur lintas kabupaten' },
+        { pic: 'Rina Marlina', cat: 'Konsumsi Lapangan', amt: 185000, desc: 'Logistik konsumsi tim piket malam posko wilayah' },
+        { pic: 'Fajar Sidik', cat: 'Logistik & Perlengkapan', amt: 420000, desc: 'Pengadaan baterai HT, tali webbing & lampu darurat' },
+        { pic: 'Galih Permana', cat: 'Akomodasi & Tol', amt: 160000, desc: 'Biaya tol & parkir koordinasi lintas wilayah' }
+      ];
+      const pick = samples[Math.floor(Math.random() * samples.length)];
+      const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+
+      const newReport = {
+        id: 'TRX-' + Math.floor(1000 + Math.random() * 9000),
+        team: randomTeam,
+        pic: pick.pic,
+        category: pick.cat,
+        amount: pick.amt,
+        desc: pick.desc,
+        receipt: createReceiptSample(pick.cat, 'STRUK REALTIME LAPANGAN', pick.amt, 'Baru saja, ' + nowStr, randomTeam.toUpperCase()),
+        status: 'pending',
+        createdAt: new Date().toISOString()
+      };
+
+      reports.unshift(newReport);
+      saveReports();
+      renderAdminWorkspace();
+      showToast(`Laporan baru masuk dari ${randomTeam} (${formatRupiah(pick.amt)})!`, 'info');
+    }
+
+    function exportToCSV() {
+      const headers = ['ID Laporan', 'Waktu', 'Tim Wilayah', 'Petugas', 'Kategori', 'Nominal (Rp)', 'Keterangan', 'Status'];
+      const rows = reports.map(r => [
+        r.id,
+        `"${formatTime(r.createdAt)}"`,
+        `"${r.team}"`,
+        `"${r.pic}"`,
+        `"${r.category}"`,
+        r.amount,
+        `"${r.desc.replace(/"/g, '""')}"`,
+        r.status.toUpperCase()
+      ]);
+
+      const csvContent = '﻿' + [headers.join(','), ...rows.map(e => e.join(','))].join('
+');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Laporan_Operasional_URC_Central_Java_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('File CSV laporan operasional berhasil diunduh.', 'success');
+    }
+
+    // ==================== TOAST NOTIFICATION ====================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-xl border text-xs font-semibold flex items-center gap-2.5 fade-in ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s';
+        setTimeout(() => toast.remove(), 250);
+      }, 3200);
+    }
+
+    // ==================== REALTIME CROSS-TAB SYNC & INIT ====================
+    document.getElementById('searchInput').addEventListener('input', renderAdminWorkspace);
+    document.getElementById('filterTeam').addEventListener('change', renderAdminWorkspace);
+    document.getElementById('filterStatus').addEventListener('change', renderAdminWorkspace);
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY_REPORTS && e.newValue) {
+        reports = JSON.parse(e.newValue);
+        if (currentSession) {
+          if (currentSession.role === 'admin') {
+            renderAdminWorkspace();
+            showToast('Data laporan baru diterima secara realtime!', 'info');
+          } else {
+            renderTeamWorkspace();
+          }
+        }
+      }
+      if (e.key === STORAGE_KEY_PINS) {
+        updatePinHintsOnLogin();
+      }
+    });
+
+    // Inisialisasi awal halaman
+    updatePinHintsOnLogin();
+    const savedSession = sessionStorage.getItem(SESSION_KEY_AUTH);
+    if (savedSession) {
+      try {
+        currentSession = JSON.parse(savedSession);
+        if (currentSession && currentSession.role) {
+          enterWorkspace();
+        }
+      } catch (e) {}
+    }
+  </script>
+</body>
+</html>
